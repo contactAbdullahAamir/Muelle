@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "CPU, memoria y red. Clic para abrir el Administrador de tareas.",
   "menuBarNotifications": "Botón de notificaciones",
   "menuBarNotificationsHint": "Abre el centro de notificaciones de Windows.",
+  "menuBarWidgets": "Botón de widgets",
+  "menuBarWidgetsHint": "Abre el panel de widgets de Windows. Solo aparece si los widgets están activados en los ajustes de la barra de tareas de Windows.",
   "clockTarget": "El reloj abre",
   "clockTargetDefault": "Notificaciones y calendario.",
   "clockTargetChoose": "Elegir…",

@@ -369,6 +369,11 @@ fn native_status_items_follow_windows_preferences_without_overrides() -> Result<
         battery_width[usize::from(look.status.battery_percentage)] = battery.1 - battery.0;
     }
     assert!(battery_width[1] > battery_width[0]);
+    // Windows has Widgets on, but the user turned the bar's button off.
+    look.status.buttons.widgets = true;
+    look.widgets.windows_widgets = false;
+    bar.apply_look(&gfx, look.clone())?;
+    assert!(!bar.zones.iter().any(|(_, _, a)| *a == Action::Widgets));
     // No phantom battery or percentage on a desktop without a battery.
     look.battery = None;
     bar.apply_look(&gfx, look)?;

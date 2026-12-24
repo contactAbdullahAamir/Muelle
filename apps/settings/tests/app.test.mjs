@@ -507,7 +507,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
       assert.deepEqual(controls.map((node) => node.props.label), [texts[language].menuBarShow,
       texts[language].menuBarPushWindows,
       texts[language].menuBarMusic, texts[language].aiUsage,
-      texts[language].accessoryBattery, texts[language].menuBarSystemMonitor, texts[language].weatherShow,
+      texts[language].accessoryBattery, texts[language].menuBarSystemMonitor, texts[language].weatherShow, texts[language].menuBarWidgets,
       texts[language].menuBarNotifications, texts[language].menuBarAllDisplays,
       texts[language].menuBarDimInactive,
       texts[language].menuBarLocalMusic,
@@ -1042,6 +1042,20 @@ test("the menu bar's weather saves its own choice, and keeps the place when the 
     assert.deepEqual(view.calls, [{ weather: false }]);
     const location = [...elements(view.body())].find((node) => node.props.label === texts.en.weatherLocation && "open" in node.props);
     assert.equal(location.props.open, true);
+  } finally { unmount(); }
+});
+
+test("the Widgets button is on until it is turned off", async () => {
+  const view = fixture("menubar", { menuBarWidgetsButton: undefined });
+  const unmount = await view.mount();
+  try {
+    const tile = [...elements(view.body())].find((node) =>
+      node.props.label === texts.en.menuBarWidgets && "checked" in node.props);
+    assert.equal(tile.props.checked, true);
+    view.change(texts.en.menuBarWidgets, false);
+    view.fire(32);
+    await settle();
+    assert.deepEqual(view.calls, [{ menuBarWidgetsButton: false }]);
   } finally { unmount(); }
 });
 

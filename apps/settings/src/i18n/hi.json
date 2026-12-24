@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "CPU, मेमोरी और नेटवर्क गति। क्लिक करके टास्क मैनेजर खोलें।",
   "menuBarNotifications": "सूचना बटन",
   "menuBarNotificationsHint": "Windows सूचना केंद्र खोलता है।",
+  "menuBarWidgets": "विजेट बटन",
+  "menuBarWidgetsHint": "Windows विजेट बोर्ड खोलता है। केवल तभी दिखता है जब Windows टास्कबार सेटिंग में विजेट चालू हों।",
   "clockTarget": "घड़ी पर क्लिक करने से खुलता है",
   "clockTargetDefault": "सूचनाएँ और कैलेंडर।",
   "clockTargetChoose": "चुनें…",

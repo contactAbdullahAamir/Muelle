@@ -335,6 +335,13 @@ export function WeatherTilePreview() {
   </BarStrip>;
 }
 
+/** The Widgets board's icon, as in the bar. */
+export function WidgetsTilePreview() {
+  return <BarStrip>
+    <span className="bar-item"><svg className="bar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M12.5 3.5v17M3.5 14h9M12.5 10h8" /></svg></span>
+  </BarStrip>;
+}
+
 /** The bell at the bar's end, after the clock. */
 export function NotificationsTilePreview() {
   return <BarStrip>

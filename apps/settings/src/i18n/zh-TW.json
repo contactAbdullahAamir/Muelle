@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "CPU、記憶體和網速。點選開啟工作管理員。",
   "menuBarNotifications": "通知按鈕",
   "menuBarNotificationsHint": "開啟 Windows 通知中心。",
+  "menuBarWidgets": "小工具按鈕",
+  "menuBarWidgetsHint": "開啟 Windows 小工具面板。僅當 Windows 工作列設定中開啟了小工具時顯示。",
   "clockTarget": "點選時鐘開啟",
   "clockTargetDefault": "通知和日曆。",
   "clockTargetChoose": "選擇…",

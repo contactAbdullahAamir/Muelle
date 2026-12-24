@@ -462,7 +462,7 @@ impl MenuBar {
         if status.buttons.task_view {
             items.push((symbol(&[(glyph::TASK_VIEW, 1.0)])?, Action::TaskView));
         }
-        if status.buttons.widgets {
+        if status.buttons.widgets && look.widgets.windows_widgets {
             items.push((symbol(&[(glyph::WIDGETS, 1.0)])?, Action::Widgets));
         }
         // The sky in color, then the degrees, as one control.

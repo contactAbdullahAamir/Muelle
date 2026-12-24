@@ -179,6 +179,8 @@
   "menuBarSystemMonitorHint": "CPU, Arbeitsspeicher und Netzwerkgeschwindigkeit. Ein Klick öffnet den Task-Manager.",
   "menuBarNotifications": "Benachrichtigungsschaltfläche",
   "menuBarNotificationsHint": "Öffnet die Windows-Benachrichtigungszentrale.",
+  "menuBarWidgets": "Widgets-Schaltfläche",
+  "menuBarWidgetsHint": "Öffnet das Widgets-Board von Windows. Erscheint nur, wenn Widgets in den Taskleisteneinstellungen von Windows aktiviert ist.",
   "clockTarget": "Uhr öffnet",
   "clockTargetDefault": "Benachrichtigungen und Kalender.",
   "clockTargetChoose": "Auswählen…",

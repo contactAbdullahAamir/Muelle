@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "İşlemci, bellek ve ağ hızı. Görev Yöneticisi’ni açmak için tıklayın.",
   "menuBarNotifications": "Bildirimler düğmesi",
   "menuBarNotificationsHint": "Windows bildirim merkezini açar.",
+  "menuBarWidgets": "Widget düğmesi",
+  "menuBarWidgetsHint": "Windows widget panosunu açar. Yalnızca Windows görev çubuğu ayarlarında widget'lar açıksa görünür.",
   "clockTarget": "Saate tıklayınca açılacak öğe",
   "clockTargetDefault": "Bildirimler ve takvim.",
   "clockTargetChoose": "Seç…",

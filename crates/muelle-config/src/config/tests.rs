@@ -341,6 +341,15 @@ fn the_local_music_player_is_always_shown_by_default_and_preserves_saved_choice(
 }
 
 #[test]
+fn the_widgets_button_stays_until_it_is_turned_off() -> Result<(), serde_json::Error> {
+    let older: Config = serde_json::from_str(r#"{"iconSize":56}"#)?;
+    assert!(older.menu_bar_widgets_button);
+    let chosen: Config = serde_json::from_str(r#"{"menuBarWidgetsButton":false}"#)?;
+    assert!(!chosen.menu_bar_widgets_button);
+    Ok(())
+}
+
+#[test]
 fn the_clock_opens_notifications_and_the_bell_is_on_by_default() -> Result<(), serde_json::Error> {
     assert!(Config::default().menu_bar_notifications);
     let older: Config = serde_json::from_str(r#"{"iconSize":56}"#)?;

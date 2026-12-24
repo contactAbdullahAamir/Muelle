@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "Процессор, память и скорость сети. По клику открывает диспетчер задач.",
   "menuBarNotifications": "Уведомления",
   "menuBarNotificationsHint": "Открывает центр уведомлений Windows.",
+  "menuBarWidgets": "Кнопка виджетов",
+  "menuBarWidgetsHint": "Открывает панель виджетов Windows. Видна, только если виджеты включены в параметрах панели задач Windows.",
   "clockTarget": "Клик по часам открывает",
   "clockTargetDefault": "Уведомления и календарь.",
   "clockTargetChoose": "Выбрать…",

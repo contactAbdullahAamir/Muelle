@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "Processeur, mémoire et débit réseau. Un clic ouvre le Gestionnaire des tâches.",
   "menuBarNotifications": "Bouton de notifications",
   "menuBarNotificationsHint": "Ouvre le centre de notifications Windows.",
+  "menuBarWidgets": "Bouton Widgets",
+  "menuBarWidgetsHint": "Ouvre le panneau Widgets de Windows. N’apparaît que si les widgets sont activés dans les paramètres de la barre des tâches de Windows.",
   "clockTarget": "L’horloge ouvre",
   "clockTargetDefault": "Notifications et calendrier.",
   "clockTargetChoose": "Choisir…",

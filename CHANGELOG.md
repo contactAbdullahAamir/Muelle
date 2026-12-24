@@ -17,6 +17,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 - The menu bar can show the weather: the sky and the temperature, with the
   forecast on click. Turn it on in Settings → Menu bar; it uses the place and
   unit chosen in Settings → Dock, and works with the Dock's card off.
+- Settings → Menu bar → *Widgets button* hides the button that opens the
+  Windows Widgets board, without turning Widgets off in Windows.
 - Typing in Start no longer makes Search appear off to one side or in the top
   left corner after Start was opened from the Dock.
 - The Dock's media card has a button to go back to the previous track, beside
@@ -45,6 +47,8 @@ copia la sección de la versión que se publica a la release de GitHub.
 - La barra superior puede mostrar el clima: el cielo y la temperatura, con el
   pronóstico al hacer clic. Se activa en Ajustes → Barra superior; usa el lugar
   y la unidad elegidos en Ajustes → Dock, y funciona sin la tarjeta del Dock.
+- Ajustes → Barra superior → *Botón de widgets* oculta el botón que abre el
+  panel de widgets de Windows, sin desactivar los widgets en Windows.
 - Al escribir en Inicio, la búsqueda ya no aparece desplazada a un lado ni en
   la esquina superior izquierda después de abrir Inicio desde el Dock.
 - La tarjeta multimedia del Dock tiene un botón para volver a la pista

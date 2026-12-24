@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "پردازنده، حافظه و سرعت شبکه. برای باز کردن Task Manager کلیک کنید.",
   "menuBarNotifications": "دکمهٔ اعلان‌ها",
   "menuBarNotificationsHint": "مرکز اعلان Windows را باز می‌کند.",
+  "menuBarWidgets": "دکمهٔ ابزارک‌ها",
+  "menuBarWidgetsHint": "صفحهٔ ابزارک‌های Windows را باز می‌کند. فقط وقتی نمایش داده می‌شود که ابزارک‌ها در تنظیمات نوار وظیفهٔ Windows روشن باشند.",
   "clockTarget": "ساعت چه چیزی را باز کند",
   "clockTargetDefault": "اعلان‌ها و تقویم.",
   "clockTargetChoose": "انتخاب…",

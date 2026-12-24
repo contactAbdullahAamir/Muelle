@@ -312,6 +312,9 @@ pub struct MenuBarWidgets {
     pub music_visualizer: bool,
     /// The notification bell at the right end (`Config::menu_bar_notifications`).
     pub notifications: bool,
+    /// The Windows Widgets button (`Config::menu_bar_widgets_button`), if Windows has
+    /// Widgets on.
+    pub windows_widgets: bool,
     /// CPU, memory and network speed (`Config::menu_bar_system_monitor`).
     pub system_monitor: bool,
     /// A circle before the app's name (`Config::menu_bar_circle`).
@@ -358,6 +361,7 @@ impl Default for MenuBarWidgets {
             island_hover_expand: false,
             music_visualizer: false,
             notifications: false,
+            windows_widgets: true,
             system_monitor: false,
             circle: true,
             circle_menu: true,

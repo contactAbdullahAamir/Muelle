@@ -56,7 +56,7 @@ import { Card, FeatureTile, FeatureTiles, Row, Segmented, Select, Slider, SubRow
 import {
   AccessoriesTilePreview, DisplaysTilePreview, DockCardIcon, DockCardsPreview, DockDensityPreview, DockIconPreview, DockItemPreview, DockPreview, HidingPreview, HoverPreview,
   IslandPreview, MascotPreview, MenuIconPreview, MonitorTilePreview, MusicTilePreview, MusicVisualizerPreview, NotificationsTilePreview, PlayerStylePreview, SettingIcon,
-  SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, WeatherTilePreview, IconStylePreview, TintSwatches,
+  SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, WeatherTilePreview, WidgetsTilePreview, IconStylePreview, TintSwatches,
 } from "./visuals";
 import { type SectionId, SectionIcon } from "./icons";
 import { SearchSection } from "./SearchSection";
@@ -1165,6 +1165,7 @@ export function App() {
                     <FeatureTile key="accessories" label={t.accessoryBattery} hint={t.accessoryBatteryHint} preview={<AccessoriesTilePreview />} checked={config.accessoryBattery} onChange={(accessoryBattery) => update({ accessoryBattery })} />
                     <FeatureTile key="monitor" label={t.menuBarSystemMonitor} hint={t.menuBarSystemMonitorHint} preview={<MonitorTilePreview />} checked={config.menuBarSystemMonitor ?? false} onChange={(menuBarSystemMonitor) => update({ menuBarSystemMonitor })} />
                     <FeatureTile key="weather" label={t.weatherShow} hint={t.weatherHint} preview={<WeatherTilePreview />} checked={config.menuBarWeather ?? false} onChange={(menuBarWeather) => update({ menuBarWeather })} />
+                    <FeatureTile key="widgets" label={t.menuBarWidgets} hint={t.menuBarWidgetsHint} preview={<WidgetsTilePreview />} checked={config.menuBarWidgetsButton ?? true} onChange={(menuBarWidgetsButton) => update({ menuBarWidgetsButton })} />
                     <FeatureTile key="notifications" label={t.menuBarNotifications} hint={t.menuBarNotificationsHint} preview={<NotificationsTilePreview />} checked={config.menuBarNotifications ?? true} onChange={(menuBarNotifications) => update({ menuBarNotifications })} />
                     <FeatureTile key="displays" label={t.menuBarAllDisplays} hint={t.menuBarAllDisplaysHint} preview={<DisplaysTilePreview />} checked={config.menuBarAllDisplays ?? true} onChange={(menuBarAllDisplays) => update({ menuBarAllDisplays })} />
                   </FeatureTiles>

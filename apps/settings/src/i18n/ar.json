@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "المعالج والذاكرة وسرعة الشبكة. انقر لفتح إدارة المهام.",
   "menuBarNotifications": "زر الإشعارات",
   "menuBarNotificationsHint": "يفتح مركز إشعارات Windows.",
+  "menuBarWidgets": "زر الأدوات المصغّرة",
+  "menuBarWidgetsHint": "يفتح لوحة الأدوات المصغّرة في Windows. يظهر فقط إذا كانت الأدوات المصغّرة مفعّلة في إعدادات شريط مهام Windows.",
   "clockTarget": "النقر على الساعة يفتح",
   "clockTargetDefault": "الإشعارات والتقويم.",
   "clockTargetChoose": "اختيار…",

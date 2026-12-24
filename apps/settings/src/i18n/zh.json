@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "CPU、内存和网速。点击打开任务管理器。",
   "menuBarNotifications": "通知按钮",
   "menuBarNotificationsHint": "打开 Windows 通知中心。",
+  "menuBarWidgets": "小组件按钮",
+  "menuBarWidgetsHint": "打开 Windows 小组件面板。仅当 Windows 任务栏设置中开启了小组件时显示。",
   "clockTarget": "点击时钟打开",
   "clockTargetDefault": "通知和日历。",
   "clockTargetChoose": "选择…",

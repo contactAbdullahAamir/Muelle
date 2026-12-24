@@ -181,6 +181,8 @@
   "menuBarSystemMonitorHint": "CPU, 메모리 및 네트워크 속도를 표시합니다. 클릭하면 작업 관리자가 열립니다.",
   "menuBarNotifications": "알림 버튼",
   "menuBarNotificationsHint": "Windows 알림 센터를 엽니다.",
+  "menuBarWidgets": "위젯 버튼",
+  "menuBarWidgetsHint": "Windows 위젯 보드를 엽니다. Windows 작업 표시줄 설정에서 위젯이 켜져 있을 때만 표시됩니다.",
   "clockTarget": "시계 클릭 시 열기",
   "clockTargetDefault": "알림 및 달력.",
   "clockTargetChoose": "선택…",
