@@ -1047,6 +1047,9 @@ pub(crate) struct App {
     names: HashMap<String, String>,
     /// Windows whose system transitions are turned off (see `calm_windows`).
     calmed: Vec<isize>,
+    /// Windows that were not "always on top" when they minimized: see
+    /// `App::settle_restored`.
+    ordinary: Vec<isize>,
     /// Windows already minimized when the dock starts get no animation.
     started: bool,
     stage: Option<Stage>,

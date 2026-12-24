@@ -636,3 +636,65 @@ fn request_close_window_posts_sc_close_and_reaches_wm_close_via_default_proc()
     assert!(!request_close_window(0));
     Ok(())
 }
+
+#[test]
+#[ignore = "requires an interactive Windows desktop; only moves test windows"]
+fn windows_left_on_top_go_back_behind_the_active_one_in_order() -> windows::core::Result<()> {
+    use windows::{
+        Win32::UI::WindowsAndMessaging::{
+            CreateWindowExW, DestroyWindow, GW_HWNDNEXT, SW_SHOWNOACTIVATE, ShowWindow,
+            WS_EX_TOPMOST, WS_POPUP,
+        },
+        core::w,
+    };
+
+    struct Fixture(HWND);
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            // SAFETY: The test owns this window for its entire lifetime.
+            unsafe {
+                let _ = DestroyWindow(self.0);
+            }
+        }
+    }
+    let create = |topmost: bool| unsafe {
+        let ex = if topmost {
+            WS_EX_NOACTIVATE | WS_EX_TOPMOST
+        } else {
+            WS_EX_NOACTIVATE
+        };
+        let window = Fixture(CreateWindowExW(
+            ex,
+            w!("STATIC"),
+            w!("Muelle topmost test"),
+            WS_POPUP,
+            100,
+            100,
+            120,
+            80,
+            None,
+            None,
+            None,
+            None,
+        )?);
+        let _ = ShowWindow(window.0, SW_SHOWNOACTIVATE);
+        windows::core::Result::Ok(window)
+    };
+    let id = |window: &Fixture| window.0.0 as isize;
+    let active = create(false)?;
+    let pinned = create(true)?;
+    let back = create(true)?;
+    let front = create(true)?;
+    clear_topmost(&[id(&front), id(&back)], Some(id(&active)));
+    assert!(is_topmost(id(&pinned)));
+    assert!([&active, &front, &back].iter().all(|w| !is_topmost(id(w))));
+    // SAFETY: Read-only queries of the test's own windows.
+    unsafe {
+        assert_eq!(GetWindow(active.0, GW_HWNDNEXT)?, front.0);
+        assert_eq!(GetWindow(front.0, GW_HWNDNEXT)?, back.0);
+    }
+    // The active window itself left on top, as after Show Desktop.
+    clear_topmost(&[id(&pinned)], Some(id(&pinned)));
+    assert!(!is_topmost(id(&pinned)));
+    Ok(())
+}

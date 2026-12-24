@@ -27,11 +27,12 @@ use windows::{
             WindowsAndMessaging::{
                 EnumWindows, FindWindowExW, GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetClassNameW,
                 GetForegroundWindow, GetWindow, GetWindowLongW, GetWindowPlacement, GetWindowRect,
-                GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow,
-                IsWindowVisible, IsZoomed, PostMessageW, SC_CLOSE, SM_CXPADDEDBORDER,
-                SM_CXSIZEFRAME, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOOWNERZORDER,
-                SWP_NOSIZE, SetWindowPos, WINDOWPLACEMENT, WM_SYSCOMMAND, WPF_RESTORETOMAXIMIZED,
-                WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_THICKFRAME,
+                GetWindowTextLengthW, GetWindowTextW, GetWindowThreadProcessId, HWND_NOTOPMOST,
+                IsIconic, IsWindow, IsWindowVisible, IsZoomed, PostMessageW, SC_CLOSE,
+                SM_CXPADDEDBORDER, SM_CXSIZEFRAME, SWP_ASYNCWINDOWPOS, SWP_NOACTIVATE, SWP_NOMOVE,
+                SWP_NOOWNERZORDER, SWP_NOSIZE, SetWindowPos, WINDOWPLACEMENT, WM_SYSCOMMAND,
+                WPF_RESTORETOMAXIMIZED, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+                WS_EX_TOPMOST, WS_THICKFRAME,
             },
         },
     },
@@ -454,6 +455,37 @@ pub fn rect_before_minimize(hwnd: isize, last_seen: Option<RECT>) -> Option<(REC
 #[must_use]
 pub fn foreground_window() -> isize {
     unsafe { GetForegroundWindow().0 as isize }
+}
+
+/// Whether `hwnd` stays above ordinary windows ("always on top").
+pub fn is_topmost(hwnd: isize) -> bool {
+    // SAFETY: Read-only query; zero for a window that is gone.
+    unsafe { GetWindowLongW(HWND(hwnd as *mut _), GWL_EXSTYLE) as u32 & WS_EX_TOPMOST.0 != 0 }
+}
+
+/// Makes `windows` (front to back) ordinary again if they are topmost, without
+/// activating or moving them. They go right behind `foreground`, so none of
+/// them covers what the user is looking at, or to the top of the ordinary
+/// windows when `foreground` is itself one of them or not an app.
+pub fn clear_topmost(windows: &[isize], foreground: Option<isize>) {
+    let front = foreground.filter(|front| !windows.contains(front) && !is_topmost(*front));
+    // A position after an ordinary window clears the flag, too.
+    let after = front.map_or(HWND_NOTOPMOST, |front| HWND(front as *mut _));
+    // Back to front: each one lands ahead of the one before.
+    for &hwnd in windows.iter().rev().filter(|&&hwnd| is_topmost(hwnd)) {
+        // SAFETY: Queues a change of stacking only; fails if the window is gone.
+        unsafe {
+            let _ = SetWindowPos(
+                HWND(hwnd as *mut _),
+                Some(after),
+                0,
+                0,
+                0,
+                0,
+                SWP_ASYNCWINDOWPOS | SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER,
+            );
+        }
+    }
 }
 
 /// Recovers from a maximized Edge or Brave window covering the selected app

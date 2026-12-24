@@ -368,6 +368,7 @@ impl App {
         {
             return Ok(());
         }
+        self.note_ordinary(hwnd);
         self.show_stand_ins(&[hwnd]);
         if self.flights.iter().any(|flight| flight.hwnd == hwnd) {
             // SAFETY: Waits for the next composition; returns at once on error.
@@ -386,6 +387,7 @@ impl App {
         }
         // The window has already vanished (its system transition is off):
         // the stand-in goes up before anything else, or the desktop shows.
+        self.note_ordinary(hwnd);
         self.show_stand_ins(&[hwnd]);
         self.minimized.push(hwnd);
         // The dock alone: a minimize changes nothing on the menu bar (its
@@ -454,6 +456,45 @@ impl App {
         }
     }
 
+    /// Notes that a window about to minimize is not "always on top". One still
+    /// noted from its last minimize stays so: it may be topmost only because of it.
+    fn note_ordinary(&mut self, hwnd: isize) {
+        if self.config.genie && !self.ordinary.contains(&hwnd) && !tracker::is_topmost(hwnd) {
+            self.ordinary.push(hwnd);
+        }
+    }
+
+    /// Makes ordinary again the windows that came back "always on top".
+    ///
+    /// When Windows undoes Show Desktop with the genie on, it can put a window
+    /// back right under the genie's topmost windows, which makes it topmost,
+    /// too: everything opened afterwards came up behind it and seemed to
+    /// minimize itself. A window that was topmost before is left alone.
+    fn settle_restored(&mut self) {
+        // SAFETY: Read-only state of a window that may have closed.
+        let minimized = |hwnd: &isize| unsafe { IsIconic(HWND(*hwnd as *mut _)) }.as_bool();
+        let (waiting, back) = std::mem::take(&mut self.ordinary)
+            .into_iter()
+            .partition::<Vec<_>, _>(minimized);
+        self.ordinary = waiting;
+        if back.is_empty() {
+            return;
+        }
+        let mut stuck = Vec::new();
+        let mut front = None;
+        let foreground = tracker::foreground_window();
+        // The tracker lists windows front to back.
+        for window in &self.windows {
+            if back.contains(&window.hwnd) {
+                stuck.push(window.hwnd);
+            }
+            if window.hwnd == foreground {
+                front = Some(foreground);
+            }
+        }
+        tracker::clear_topmost(&stuck, front);
+    }
+
     /// Readies the stand-in for the next minimize shortly, once the focus
     /// has settled (see `STAND_IN_TIMER`).
     pub(super) fn schedule_stand_in(&self) {
@@ -465,6 +506,7 @@ impl App {
     /// front armed in it, so a minimize shows its stand-in within a refresh
     /// (#249). Not while an app is full screen there, where nothing flies.
     pub(super) fn ready_stand_in(&mut self) -> Result<()> {
+        self.settle_restored();
         if !self.config.genie || !animations_enabled() {
             stand_in::release();
             return Ok(());
