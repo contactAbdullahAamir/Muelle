@@ -12,6 +12,10 @@
 //! Explorer kept on their display (a row moved up, as Windows does with one
 //! display) are left alone, and so is a desktop that arranges itself.
 //!
+//! An Intelligent menu bar or Dock shows over the desktop but reserves nothing,
+//! so windows can use the whole screen. [`keep_clear`] has Explorer lay the
+//! icons out beside them all the same.
+//!
 //! Only the documented Shell view interfaces are used (`IShellWindows`,
 //! `IFolderView`), nothing runs inside Explorer, and nothing runs between
 //! changes.
@@ -24,7 +28,7 @@ use std::{
 
 use windows::{
     Win32::{
-        Foundation::{HWND, POINT, RECT},
+        Foundation::{HWND, LPARAM, POINT, RECT, WPARAM},
         Graphics::Gdi::MapWindowPoints,
         System::{
             Com::{
@@ -40,7 +44,9 @@ use windows::{
                 SVGIO_ALLVIEW, SVSI_POSITIONITEM, SWC_DESKTOP, SWFO_NEEDDISPATCH, ShellWindows,
             },
             WindowsAndMessaging::{
-                FindWindowExW, GetShellWindow, GetSystemMetrics, SM_SHUTTINGDOWN,
+                FindWindowExW, GetShellWindow, GetSystemMetrics, SM_SHUTTINGDOWN, SMTO_ABORTIFHUNG,
+                SPI_SETWORKAREA, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SendMessageTimeoutW,
+                SystemParametersInfoW, WM_SETTINGCHANGE,
             },
         },
     },
@@ -64,6 +70,18 @@ const MAX_TRIES: u8 = 4;
 /// The longest quitting waits for the icons to be put back. The installer
 /// ends a Muelle that takes 5 s to quit.
 const FINISH_LIMIT: Duration = Duration::from_secs(3);
+/// How long after a change the icons are laid out beside the bar and the Dock:
+/// after the changes that come with it, and Explorer's own layout.
+const FIT_DELAY: Duration = Duration::from_millis(300);
+/// When to look, after a layout, whether Explorer undid it: at sign-in it has
+/// done so 3.5 s later, without announcing it. Then no more until a change.
+const LOOKS: [Duration; 3] = [
+    Duration::from_secs(1),
+    Duration::from_secs(3),
+    Duration::from_secs(6),
+];
+/// The longest Explorer may take to lay them out.
+const TELL_TIMEOUT_MS: u32 = 1000;
 
 /// A desktop item and its position in screen pixels (top-left of its cell).
 #[derive(Clone, Debug, PartialEq)]
@@ -163,6 +181,272 @@ pub fn finish() {
     }
 }
 
+/// The strips of the screen that `keep_clear` keeps icons out of.
+struct Fit {
+    strips: Vec<RECT>,
+    /// When to do the next step, and which.
+    due: Option<(Instant, Step)>,
+    /// Where the icons were left by the last layout.
+    left_at: Vec<Icon>,
+    /// The thread that does the steps is running.
+    running: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Step {
+    LayOut,
+    /// Look whether Explorer undid it, for the nth time since the change.
+    Look(usize),
+    /// The user went to the desktop.
+    Visit,
+}
+
+static FIT: Mutex<Fit> = Mutex::new(Fit {
+    strips: Vec::new(),
+    due: None,
+    left_at: Vec::new(),
+    running: false,
+});
+/// Held for a whole layout, so that the last one asked for is the last one done.
+static LAYOUT: Mutex<()> = Mutex::new(());
+
+/// Keeps desktop icons off `strips`: the menu bar and the Dock when they show
+/// over the desktop without reserving their space (Intelligent hiding). None
+/// gives the icons all the room back. Cheap to repeat: it only acts on a change.
+pub fn keep_clear(strips: Vec<RECT>) {
+    if let Ok(mut fit) = FIT.lock()
+        && fit.strips != strips
+    {
+        fit.strips = strips;
+        fit.schedule(FIT_DELAY, Step::LayOut);
+    }
+}
+
+/// Windows announced a new work area, which made Explorer lay the icons out
+/// for it, strips included.
+pub fn work_area_changed() {
+    if let Ok(mut fit) = FIT.lock()
+        && !fit.strips.is_empty()
+    {
+        fit.schedule(FIT_DELAY, Step::LayOut);
+    }
+}
+
+/// The desktop came to the front: Explorer may have laid the icons out again
+/// since, which it does not always announce.
+pub fn desktop_visited() {
+    if let Ok(mut fit) = FIT.lock()
+        && !fit.strips.is_empty()
+    {
+        // Not ahead of a layout, which waits for the changes to end.
+        match fit.due {
+            Some((_, Step::LayOut)) => {}
+            Some((_, look)) => fit.schedule(Duration::ZERO, look),
+            None => fit.schedule(Duration::ZERO, Step::Visit),
+        }
+    }
+}
+
+/// Lets icons use the whole work area again, whichever process kept them off
+/// a part of it. For a process about to exit: it does not return before.
+pub fn release() {
+    if let Ok(mut fit) = FIT.lock() {
+        fit.strips.clear();
+        fit.due = None;
+    }
+    if !shutting_down() {
+        let _turn = LAYOUT.lock();
+        lay_out(&[]);
+    }
+}
+
+impl Fit {
+    /// Explorer is a cross-process call away, so never from the caller's thread.
+    fn schedule(&mut self, delay: Duration, step: Step) {
+        self.due = Some((Instant::now() + delay, step));
+        if !self.running {
+            self.running = thread::Builder::new()
+                .name("espacio de los iconos".into())
+                .spawn(run_steps)
+                .is_ok();
+        }
+    }
+}
+
+fn run_steps() {
+    let _com = Mta::enter();
+    loop {
+        let Ok(mut fit) = FIT.lock() else {
+            return;
+        };
+        let Some((due, step)) = fit.due else {
+            fit.running = false;
+            return;
+        };
+        let wait = due.saturating_duration_since(Instant::now());
+        if !wait.is_zero() {
+            drop(fit);
+            // In short steps: a change meanwhile brings the next one forward.
+            thread::sleep(wait.min(FIT_DELAY));
+            continue;
+        }
+        fit.due = None;
+        let (strips, left_at) = (fit.strips.clone(), std::mem::take(&mut fit.left_at));
+        drop(fit);
+        if shutting_down() {
+            continue;
+        }
+        let left_at = take_step(step, &strips, left_at);
+        let Ok(mut fit) = FIT.lock() else {
+            return;
+        };
+        fit.left_at = left_at;
+        let next = match step {
+            Step::LayOut => 0,
+            Step::Look(nth) => nth + 1,
+            Step::Visit => continue,
+        };
+        if fit.due.is_none()
+            && !fit.strips.is_empty()
+            && let Some(&delay) = LOOKS.get(next)
+        {
+            fit.schedule(delay, Step::Look(next));
+        }
+    }
+}
+
+/// Does `step`; returns where it left the icons.
+fn take_step(step: Step, strips: &[RECT], left_at: Vec<Icon>) -> Vec<Icon> {
+    if step == Step::LayOut {
+        hold();
+    } else {
+        let Some(desktop) = Desktop::open() else {
+            return left_at;
+        };
+        // An icon the user put there by hand may stay.
+        if step == Step::Visit && !desktop.arranges_itself() {
+            return left_at;
+        }
+        let icons = desktop.icons();
+        // On a visit, icons still where the last layout left them have no more
+        // room to get. The looks after a change are few: they always try.
+        let kept = step == Step::Visit && icons == left_at;
+        if kept || !desktop.covered(&icons, strips) {
+            return left_at;
+        }
+    }
+    {
+        let _turn = LAYOUT.lock();
+        // `release` or a change may have come meanwhile: theirs is the last.
+        if !FIT.lock().is_ok_and(|fit| fit.strips == strips) {
+            return Vec::new();
+        }
+        lay_out(strips);
+    }
+    thread::sleep(FIT_DELAY);
+    Desktop::open().map_or_else(Vec::new, |desktop| desktop.icons())
+}
+
+/// Has Explorer lay the icons out in the work area without `strips`.
+///
+/// Explorer places icons in the work area it finds when it is told of a change,
+/// and keeps to it until it is told of another. So the smaller area is there
+/// only while Explorer, and no one else, is told (1-30 ms measured), and then
+/// the real one is back: windows maximize over the whole of it, and those
+/// already maximized never move.
+fn lay_out(strips: &[RECT]) {
+    // Work areas are given in the coordinates this thread sees the displays in.
+    let _dpi = crate::system::PerMonitorDpi::enter();
+    let changes: Vec<(RECT, RECT)> = displays()
+        .into_iter()
+        .map(|display| (display.work, without(display, strips)))
+        .filter(|(work, clear)| work != clear)
+        .collect();
+    for (_, clear) in &changes {
+        set_work_area(*clear);
+    }
+    // SAFETY: A bounded message to Explorer's desktop window; no pointers.
+    let told = unsafe {
+        SendMessageTimeoutW(
+            GetShellWindow(),
+            WM_SETTINGCHANGE,
+            WPARAM(SPI_SETWORKAREA.0 as usize),
+            LPARAM(0),
+            SMTO_ABORTIFHUNG,
+            TELL_TIMEOUT_MS,
+            None,
+        )
+    };
+    for (work, _) in &changes {
+        set_work_area(*work);
+    }
+    if told.0 == 0 {
+        crate::log::line("el escritorio no respondió al colocar los iconos");
+    }
+}
+
+/// Changes the work area of the display `area` is on, without telling anyone.
+fn set_work_area(mut area: RECT) {
+    // SAFETY: `area` is a valid rectangle for the synchronous call.
+    let set = unsafe {
+        SystemParametersInfoW(
+            SPI_SETWORKAREA,
+            0,
+            Some((&raw mut area).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        )
+    };
+    if let Err(error) = set {
+        crate::log::line(&format!("área de los iconos del escritorio: {error}"));
+    }
+}
+
+fn displays() -> Vec<Display> {
+    crate::system::monitors()
+        .into_iter()
+        .map(|monitor| Display {
+            screen: monitor.screen,
+            work: RECT {
+                left: monitor.work_left,
+                top: monitor.work_top,
+                right: monitor.work_right,
+                bottom: monitor.work_bottom,
+            },
+        })
+        .collect()
+}
+
+/// The display's work area with the `strips` along its edges left out.
+fn without(display: Display, strips: &[RECT]) -> RECT {
+    let Display { screen, work } = display;
+    let mut clear = work;
+    for strip in strips {
+        let middle = POINT {
+            x: strip.left + (strip.right - strip.left) / 2,
+            y: strip.top + (strip.bottom - strip.top) / 2,
+        };
+        if !inside(screen, middle) {
+            continue;
+        }
+        if strip.right - strip.left >= strip.bottom - strip.top {
+            if strip.top <= screen.top {
+                clear.top = clear.top.max(strip.bottom);
+            } else {
+                clear.bottom = clear.bottom.min(strip.top);
+            }
+        } else if strip.left <= screen.left {
+            clear.left = clear.left.max(strip.right);
+        } else {
+            clear.right = clear.right.min(strip.left);
+        }
+    }
+    if clear.right > clear.left && clear.bottom > clear.top {
+        clear
+    } else {
+        work
+    }
+}
+
 fn shutting_down() -> bool {
     // SAFETY: Read-only system query.
     unsafe { GetSystemMetrics(SM_SHUTTINGDOWN) != 0 }
@@ -249,6 +533,24 @@ struct Desktop {
 }
 
 impl Desktop {
+    fn arranges_itself(&self) -> bool {
+        // SAFETY: Synchronous COM query on this thread's apartment.
+        unsafe { self.view.GetCurrentFolderFlags() }
+            .is_ok_and(|flags| flags & FWF_AUTOARRANGE.0 as u32 != 0)
+    }
+
+    /// Whether any of `icons` is under one of `strips`.
+    fn covered(&self, icons: &[Icon], strips: &[RECT]) -> bool {
+        let mut spacing = POINT::default();
+        // SAFETY: `spacing` is a valid output for the synchronous call.
+        if unsafe { self.view.GetSpacing(&mut spacing) }.is_err() {
+            return false;
+        }
+        icons
+            .iter()
+            .any(|icon| strips.iter().any(|strip| under(icon.at, spacing, *strip)))
+    }
+
     fn open() -> Option<Self> {
         // SAFETY: COM calls on a thread in the multithreaded apartment; every
         // pointer passed lives through its synchronous call.
@@ -295,16 +597,12 @@ impl Desktop {
         {
             return Outcome::Unknown;
         }
-        let displays: Vec<Display> = crate::system::monitors()
+        let strips = FIT.lock().map(|fit| fit.strips.clone()).unwrap_or_default();
+        let displays: Vec<Display> = displays()
             .into_iter()
-            .map(|monitor| Display {
-                screen: monitor.screen,
-                work: RECT {
-                    left: monitor.work_left,
-                    top: monitor.work_top,
-                    right: monitor.work_right,
-                    bottom: monitor.work_bottom,
-                },
+            .map(|display| Display {
+                work: without(display, &strips),
+                ..display
             })
             .collect();
         let now = self.icons();
@@ -533,6 +831,15 @@ fn cells(grid: POINT, work: RECT, cell: POINT) -> impl Iterator<Item = POINT> {
                 && spot.x + cell.x <= work.right
                 && spot.y + cell.y <= work.bottom
         })
+}
+
+/// Whether the icon whose cell starts at `at` is under `strip`: the lower
+/// quarter of a cell is left out, as it is usually empty.
+fn under(at: POINT, cell: POINT, strip: RECT) -> bool {
+    at.x < strip.right
+        && at.x + cell.x > strip.left
+        && at.y < strip.bottom
+        && at.y + cell.y * 3 / 4 > strip.top
 }
 
 fn inside(rect: RECT, point: POINT) -> bool {

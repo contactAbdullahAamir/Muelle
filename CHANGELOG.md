@@ -19,6 +19,9 @@ copia la sección de la versión que se publica a la release de GitHub.
   unit chosen in Settings → Dock, and works with the Dock's card off.
 - Settings → Menu bar → *Widgets button* hides the button that opens the
   Windows Widgets board, without turning Widgets off in Windows.
+- In Intelligent mode the menu bar and the Dock no longer cover desktop icons:
+  Windows arranges them in the space between the two, and in the whole screen
+  again when Muelle quits. Maximized windows still use the whole screen.
 - Typing in Start no longer makes Search appear off to one side or in the top
   left corner after Start was opened from the Dock.
 - The Dock's media card has a button to go back to the previous track, beside
@@ -49,6 +52,10 @@ copia la sección de la versión que se publica a la release de GitHub.
   y la unidad elegidos en Ajustes → Dock, y funciona sin la tarjeta del Dock.
 - Ajustes → Barra superior → *Botón de widgets* oculta el botón que abre el
   panel de widgets de Windows, sin desactivar los widgets en Windows.
+- En el modo Inteligente, la barra superior y el Dock ya no tapan los iconos del
+  escritorio: Windows los coloca en el espacio entre ambos, y de nuevo en toda
+  la pantalla al cerrar Muelle. Las ventanas maximizadas siguen usando toda la
+  pantalla.
 - Al escribir en Inicio, la búsqueda ya no aparece desplazada a un lado ni en
   la esquina superior izquierda después de abrir Inicio desde el Dock.
 - La tarjeta multimedia del Dock tiene un botón para volver a la pista

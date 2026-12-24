@@ -467,6 +467,17 @@ impl MenuBar {
         !self.hide_setting && !self.smart
     }
 
+    /// The strips where the bar and its copies show over the desktop without
+    /// reserving them (Intelligent hiding). The same while they are hidden, so
+    /// the icons never move with them.
+    pub fn open_strips(&self) -> Vec<RECT> {
+        std::iter::once(self)
+            .chain(&self.mirrors)
+            .filter(|bar| bar.smart && !bar.hide_setting)
+            .map(|bar| bar.bounds)
+            .collect()
+    }
+
     /// Window handle of the bar covering `screen`, if currently visible.
     #[must_use]
     pub fn window_on(&self, screen: RECT) -> Option<HWND> {

@@ -526,11 +526,16 @@ fn native_intelligent_bar_hides_only_while_covered_and_reserves_nothing() -> Res
     bar.set_visible(false)?;
     bar.set_visible(true)?;
     assert!(bar.reserved_strip().is_some());
+    // Windows already keeps the desktop icons off a reserved strip.
+    assert!(bar.open_strips().is_empty());
     bar.set_smart_hide(true)?;
+    assert_eq!(bar.open_strips(), [bar.bounds]);
     // Intelligent: shown, but maximized windows get the whole screen.
     assert!(!bar.auto_hide && bar.reserved_strip().is_none());
     bar.set_covered(&gfx, true)?;
     assert!(bar.auto_hide);
+    // Hidden over a window, it leaves the icons where they are.
+    assert_eq!(bar.open_strips(), [bar.bounds]);
     bar.set_covered(&gfx, false)?;
     assert!(!bar.auto_hide && !bar.revealed && bar.hide_until.is_none());
     // Automatically hide wins: coverage changes nothing.

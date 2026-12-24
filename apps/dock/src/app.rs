@@ -802,9 +802,30 @@ struct Stage {
     edge_zone: RECT,
     /// How far the dock slides toward its screen edge to hide completely.
     slide_distance: f32,
+    /// How deep the strip at its edge is that it takes up, gaps included.
+    depth: i32,
 }
 
 impl Stage {
+    /// The strip along its whole screen edge that the dock takes up.
+    fn strip(&self) -> RECT {
+        let screen = self.key.screen;
+        match self.key.edge {
+            DockEdge::Bottom => RECT {
+                top: screen.bottom - self.depth,
+                ..screen
+            },
+            DockEdge::Left => RECT {
+                right: screen.left + self.depth,
+                ..screen
+            },
+            DockEdge::Right => RECT {
+                left: screen.right - self.depth,
+                ..screen
+            },
+        }
+    }
+
     /// Dock coordinates (along, across) of a screen point. Across is
     /// negative away from the screen edge.
     fn to_dock(&self, point: POINT) -> (f32, f32) {
