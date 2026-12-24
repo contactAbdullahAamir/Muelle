@@ -44,10 +44,12 @@ const FRAME_HOST_CLASS: &str = "ApplicationFrameWindow";
 const CORE_WINDOW_CLASS: &str = "Windows.UI.Core.CoreWindow";
 
 mod fullscreen;
+mod push;
 
 pub use fullscreen::{
     display_is_fullscreen, foreground_is_fullscreen, foreground_is_lock_screen, is_launcher,
 };
+pub use push::Push;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TrackedWindow {
@@ -685,6 +687,17 @@ fn is_shell_ghost_window(class: &str, cloaked: u32, has_core_child: bool) -> boo
 /// notification area flyout is open.
 pub fn is_wallpaper(hwnd: HWND) -> bool {
     matches!(class_name(hwnd).as_str(), "Progman" | "WorkerW")
+}
+
+/// Whether `hwnd` is a window of this process, such as a menu or a popup.
+#[must_use]
+pub fn is_ours(hwnd: isize) -> bool {
+    let mut pid = 0u32;
+    // SAFETY: Read-only query; leaves 0 for a window that is gone.
+    unsafe {
+        GetWindowThreadProcessId(HWND(hwnd as *mut _), Some(&mut pid));
+        pid == GetCurrentProcessId()
+    }
 }
 
 /// The desktop and the (hidden) taskbar: shell windows, not apps.

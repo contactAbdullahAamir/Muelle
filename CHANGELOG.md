@@ -10,6 +10,10 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### English
 
+- When the menu bar hides itself (Automatic or Intelligent), showing it over a
+  maximized window now moves the window down, as in full screen on macOS, so
+  the bar no longer covers its title bar. The window returns when the bar
+  leaves. Settings → Menu bar → *Move title bars down* turns it off.
 - Typing in Start no longer makes Search appear off to one side or in the top
   left corner after Start was opened from the Dock.
 - The Dock's media card has a button to go back to the previous track, beside
@@ -30,6 +34,11 @@ copia la sección de la versión que se publica a la release de GitHub.
 
 ### Español
 
+- Si la barra superior se oculta sola (Automática o Inteligente), al mostrarla
+  sobre una ventana maximizada la ventana ahora baja, como a pantalla completa
+  en macOS, y la barra ya no tapa su barra de título. La ventana vuelve a su
+  sitio cuando la barra se va. Se desactiva en Ajustes → Barra superior →
+  *Bajar las barras de título*.
 - Al escribir en Inicio, la búsqueda ya no aparece desplazada a un lado ni en
   la esquina superior izquierda después de abrir Inicio desde el Dock.
 - La tarjeta multimedia del Dock tiene un botón para volver a la pista

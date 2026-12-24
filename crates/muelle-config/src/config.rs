@@ -144,6 +144,9 @@ pub struct Config {
     /// shows unless the window in front reaches under it. Settings offers it
     /// and `menu_bar_auto_hide` as one choice; auto-hide wins if both are on.
     pub menu_bar_smart_hide: bool,
+    /// While a hiding menu bar is shown, the windows under it move down so it
+    /// does not cover their title bars, as in full screen on macOS.
+    pub menu_bar_push_windows: bool,
     /// Show supported AI providers' plan usage in the menu bar.
     pub ai_usage: bool,
     /// Show what is playing (title, controls) in the menu bar. With this and
@@ -642,6 +645,7 @@ impl Default for Config {
             menu_bar: true,
             menu_bar_auto_hide: false,
             menu_bar_smart_hide: false,
+            menu_bar_push_windows: true,
             ai_usage: true,
             menu_bar_music: true,
             menu_bar_music_visualizer: true,

@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Sichtbarkeit der Menüleiste",
   "menuBarHidingVisibleHint": "Maximierte Fenster bleiben unterhalb der Menüleiste.",
   "menuBarHidingIntelligentHint": "Wird ausgeblendet, wenn das aktive Fenster sie überlappt. Am oberen Bildschirmrand wieder einblenden.",
+  "menuBarPushWindows": "Titelleisten nach unten schieben",
+  "menuBarPushWindowsHint": "Wie unter macOS machen Fenster der Leiste Platz, solange sie sichtbar ist, damit sie die Titelleisten nicht verdeckt.",
   "menuBarAllDisplays": "Auf allen Bildschirmen",
   "menuBarAllDisplaysHint": "Zeigt die Menüleiste auf jedem Bildschirm an.",
   "menuBarDimInactive": "Auf anderen Bildschirmen abdunkeln",

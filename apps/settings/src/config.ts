@@ -191,6 +191,7 @@ export interface Config {
   menuBar: boolean;
   menuBarAutoHide: boolean;
   menuBarSmartHide?: boolean;
+  menuBarPushWindows?: boolean;
   aiUsage: boolean;
   menuBarMusic: boolean;
   /** Recent default-output levels beside the track title; enabled by default, without PCM capture. */

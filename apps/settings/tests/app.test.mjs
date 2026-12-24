@@ -505,6 +505,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
     try {
       const controls = [...elements(view.body())].filter((node) => "checked" in node.props);
       assert.deepEqual(controls.map((node) => node.props.label), [texts[language].menuBarShow,
+      texts[language].menuBarPushWindows,
       texts[language].menuBarMusic, texts[language].aiUsage,
       texts[language].accessoryBattery, texts[language].menuBarSystemMonitor,
       texts[language].menuBarNotifications, texts[language].menuBarAllDisplays,
@@ -1022,6 +1023,22 @@ test("menu bar visibility is one choice of three, like the dock's", async () => 
     view.fire(32);
     await settle();
     assert.deepEqual(view.calls, [{ menuBarAutoHide: true, menuBarSmartHide: false }]);
+  } finally { unmount(); }
+});
+
+test("title bars can stay put, but only a bar that hides offers it", async () => {
+  const view = fixture("menubar");
+  const unmount = await view.mount();
+  try {
+    const row = () => [...elements(view.body())].find((node) =>
+      node.props.label === texts.en.menuBarPushWindows && "open" in node.props);
+    assert.equal(row().props.open, false);
+    view.change(texts.en.menuBarHidingMode, "automatic");
+    assert.equal(row().props.open, true);
+    view.change(texts.en.menuBarPushWindows, false);
+    view.fire(32);
+    await settle();
+    assert.equal(view.calls.at(-1).menuBarPushWindows, false);
   } finally { unmount(); }
 });
 

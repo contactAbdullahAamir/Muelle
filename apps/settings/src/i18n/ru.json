@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Видимость панели меню",
   "menuBarHidingVisibleHint": "Развёрнутые окна остаются ниже панели.",
   "menuBarHidingIntelligentHint": "Скрывается, когда перекрыта активным окном. Показывается по указателю на краю экрана.",
+  "menuBarPushWindows": "Сдвигать заголовки окон вниз",
+  "menuBarPushWindowsHint": "Как в macOS, окна освобождают место для строки меню, пока она видна, чтобы она не закрывала их заголовки.",
   "menuBarAllDisplays": "На всех экранах",
   "menuBarAllDisplaysHint": "Показывать панель меню на всех экранах.",
   "menuBarDimInactive": "Затемнять на других дисплеях",

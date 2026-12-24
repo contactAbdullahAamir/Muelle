@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Menü çubuğu görünürlüğü",
   "menuBarHidingVisibleHint": "Ekranı kaplayan pencereler çubuğun altında kalır.",
   "menuBarHidingIntelligentHint": "Etkin pencere üzerine geldiğinde gizlenir. Üst kenardan gösterebilirsiniz.",
+  "menuBarPushWindows": "Başlık çubuklarını aşağı kaydır",
+  "menuBarPushWindowsHint": "macOS'te olduğu gibi, çubuk görünürken pencereler ona yer açar; böylece başlık çubukları kapanmaz.",
   "menuBarAllDisplays": "Her ekranda",
   "menuBarAllDisplaysHint": "Çubuğu her ekranda gösterir.",
   "menuBarDimInactive": "Diğer ekranlarda soluklaştır",

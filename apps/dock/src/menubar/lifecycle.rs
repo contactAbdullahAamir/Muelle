@@ -173,6 +173,8 @@ impl MenuBar {
             smart: false,
             covered: false,
             revealed: false,
+            push_windows: false,
+            push: muelle_shell::tracker::Push::default(),
             hide_until: None,
             animation_epoch: 0,
             exit_animation: None,
@@ -439,6 +441,15 @@ impl MenuBar {
         self.apply_hiding()
     }
 
+    /// Whether windows make room for the bar while it is revealed.
+    pub fn set_push_windows(&mut self, push: bool) {
+        for mirror in &mut self.mirrors {
+            mirror.set_push_windows(push);
+        }
+        self.push_windows = push;
+        self.sync_push();
+    }
+
     /// A change of setting applies at once, without animation.
     pub(super) fn apply_hiding(&mut self) -> Result<()> {
         self.auto_hide = self.hide_setting || (self.smart && self.covered);
@@ -453,11 +464,6 @@ impl MenuBar {
     /// intelligently.
     pub(super) fn reserves(&self) -> bool {
         !self.hide_setting && !self.smart
-    }
-
-    /// Where the bar is on screen, shown or not.
-    pub fn bounds(&self) -> RECT {
-        self.bounds
     }
 
     /// Window handle of the bar covering `screen`, if currently visible.
@@ -499,6 +505,7 @@ impl MenuBar {
             }
             let mut bar = Self::create_mirror(gfx, display, self.hide_setting, self.widgets)?;
             bar.set_smart_hide(self.smart)?;
+            bar.set_push_windows(self.push_windows);
             bar.set_clock_target(self.clock_target.as_deref());
             bar.visible = self.visible;
             bar.picture.clone_from(&self.picture);

@@ -1151,6 +1151,13 @@ export function App() {
                     onChange={(mode) => update({ menuBarAutoHide: mode === "automatic", menuBarSmartHide: mode === "intelligent" })}
                   />
                 </SubRow>
+                <SubRow label={t.menuBarPushWindows} hint={t.menuBarPushWindowsHint} open={config.menuBar && (config.menuBarAutoHide || (config.menuBarSmartHide ?? false))}>
+                  <Toggle
+                    label={t.menuBarPushWindows}
+                    checked={config.menuBarPushWindows ?? true}
+                    onChange={(menuBarPushWindows) => update({ menuBarPushWindows })}
+                  />
+                </SubRow>
                 <SubRow label={t.menuBarContent} stacked open={config.menuBar}>
                   <FeatureTiles label={t.menuBarContent} hideLabel>
                     <FeatureTile key="music" label={t.menuBarMusic} hint={t.menuBarMusicHint} preview={<MusicTilePreview />} checked={config.menuBarMusic} onChange={(menuBarMusic) => update({ menuBarMusic })} />

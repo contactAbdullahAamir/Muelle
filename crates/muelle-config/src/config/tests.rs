@@ -220,6 +220,9 @@ fn the_menu_bar_stays_visible_unless_another_mode_is_chosen() -> Result<(), serd
     assert!(older.menu_bar_auto_hide && !older.menu_bar_smart_hide);
     let chosen: Config = serde_json::from_str(r#"{"menuBarSmartHide":true}"#)?;
     assert!(chosen.menu_bar_smart_hide);
+    assert!(older.menu_bar_push_windows);
+    let off: Config = serde_json::from_str(r#"{"menuBarPushWindows":false}"#)?;
+    assert!(!off.menu_bar_push_windows);
     Ok(())
 }
 

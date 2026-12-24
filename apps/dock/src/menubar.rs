@@ -183,6 +183,9 @@ const POINTER_CHECK_MS: u32 = 100;
 const HIDE_ANIMATION_TIMER: usize = 3;
 const REVEAL_MS: u32 = 180;
 const HIDE_MS: u32 = 130;
+/// Height at 100 % of the title bar below a revealed bar, browser tabs
+/// included, where the pointer keeps the bar down.
+const TITLE_HEIGHT: f32 = 44.0;
 // Recovery only; normal completion comes from the compositor, not this timer.
 const HIDE_FALLBACK_MS: u32 = HIDE_MS + 250;
 const HIDE_ANIMATION_DONE: u32 = WM_APP + 29;
@@ -962,6 +965,10 @@ pub struct MenuBar {
     covered: bool,
     /// With auto-hide on: the pointer is at the top edge, so the bar shows.
     revealed: bool,
+    /// Move the windows under the revealed bar down
+    /// (`Config::menu_bar_push_windows`), and those moved.
+    push_windows: bool,
+    push: muelle_shell::tracker::Push,
     hide_until: Option<Instant>,
     animation_epoch: usize,
     exit_animation: Option<ExitAnimation>,

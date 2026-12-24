@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Menu bar visibility",
   "menuBarHidingVisibleHint": "Maximized windows stay below the bar.",
   "menuBarHidingIntelligentHint": "Hides when the active window overlaps it. Show it from the top edge.",
+  "menuBarPushWindows": "Move title bars down",
+  "menuBarPushWindowsHint": "As on macOS, windows make room for the bar while it shows, so it does not cover their title bars.",
   "menuBarAllDisplays": "On every display",
   "menuBarAllDisplaysHint": "Shows the bar on each display.",
   "menuBarDimInactive": "Dim on other displays",

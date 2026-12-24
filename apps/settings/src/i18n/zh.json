@@ -105,6 +105,8 @@
   "menuBarHidingMode": "菜单栏可见性",
   "menuBarHidingVisibleHint": "最大化窗口位于菜单栏下方。",
   "menuBarHidingIntelligentHint": "活动窗口占用其区域时隐藏。将指针移至顶部边缘可显示。",
+  "menuBarPushWindows": "下移标题栏",
+  "menuBarPushWindowsHint": "与 macOS 一样，菜单栏显示时窗口会为其让出空间，避免标题栏被遮挡。",
   "menuBarAllDisplays": "在所有显示器上",
   "menuBarAllDisplaysHint": "在每个屏幕上显示菜单栏。",
   "menuBarDimInactive": "在其他显示器上变暗",

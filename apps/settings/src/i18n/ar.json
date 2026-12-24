@@ -105,6 +105,8 @@
   "menuBarHidingMode": "ظهور شريط القوائم",
   "menuBarHidingVisibleHint": "تبقى النوافذ المكبّرة أسفل الشريط.",
   "menuBarHidingIntelligentHint": "يختفي إذا غطّته النافذة النشطة. أظهره من الحافة العلوية.",
+  "menuBarPushWindows": "إزاحة أشرطة العناوين للأسفل",
+  "menuBarPushWindowsHint": "كما في macOS، تفسح النوافذ مكانًا للشريط أثناء ظهوره كي لا يغطي أشرطة عناوينها.",
   "menuBarAllDisplays": "على كل الشاشات",
   "menuBarAllDisplaysHint": "يعرض الشريط على كل شاشة.",
   "menuBarDimInactive": "تعتيم على الشاشات الأخرى",

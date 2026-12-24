@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Visibilidade da barra",
   "menuBarHidingVisibleHint": "Janelas maximizadas ficam abaixo da barra.",
   "menuBarHidingIntelligentHint": "Oculta-se quando a janela ativa a cobre. Exiba pela borda superior.",
+  "menuBarPushWindows": "Baixar as barras de título",
+  "menuBarPushWindowsHint": "Como no macOS, as janelas abrem espaço para a barra enquanto ela aparece, para que não cubra as barras de título.",
   "menuBarAllDisplays": "Em todas as telas",
   "menuBarAllDisplaysHint": "Mostra a barra em cada tela.",
   "menuBarDimInactive": "Atenuar nas outras telas",

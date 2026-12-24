@@ -105,6 +105,8 @@
   "menuBarHidingMode": "Visibilité de la barre",
   "menuBarHidingVisibleHint": "Les fenêtres agrandies restent sous la barre.",
   "menuBarHidingIntelligentHint": "Se masque si la fenêtre active la recouvre. Affichez-la depuis le bord supérieur.",
+  "menuBarPushWindows": "Abaisser les barres de titre",
+  "menuBarPushWindowsHint": "Comme sur macOS, les fenêtres laissent la place à la barre pendant qu’elle s’affiche, sans qu’elle couvre leur barre de titre.",
   "menuBarAllDisplays": "Sur tous les écrans",
   "menuBarAllDisplaysHint": "Affiche la barre sur chaque écran.",
   "menuBarDimInactive": "Atténuer sur les autres écrans",

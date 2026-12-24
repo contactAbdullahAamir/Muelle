@@ -105,6 +105,8 @@
   "menuBarHidingMode": "메뉴 막대 표시 방식",
   "menuBarHidingVisibleHint": "최대화한 창이 메뉴 막대 아래에 배치됩니다.",
   "menuBarHidingIntelligentHint": "활성 창과 겹칠 때 숨겨지며, 상단 가장자리에 포인터를 올리면 나타납니다.",
+  "menuBarPushWindows": "제목 표시줄 아래로 밀기",
+  "menuBarPushWindowsHint": "macOS처럼 메뉴 막대가 표시되는 동안 창이 아래로 이동하여 제목 표시줄이 가려지지 않습니다.",
   "menuBarAllDisplays": "모든 디스플레이에 표시",
   "menuBarAllDisplaysHint": "연결된 각 디스플레이에 메뉴 막대를 표시합니다.",
   "menuBarDimInactive": "비활성 디스플레이 어둡게",

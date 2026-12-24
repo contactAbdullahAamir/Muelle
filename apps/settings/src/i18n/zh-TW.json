@@ -105,6 +105,8 @@
   "menuBarHidingMode": "選單欄可見性",
   "menuBarHidingVisibleHint": "最大化視窗位於選單欄下方。",
   "menuBarHidingIntelligentHint": "活動視窗占用其區域時隱藏。將指標移至頂部邊緣可顯示。",
+  "menuBarPushWindows": "下移標題列",
+  "menuBarPushWindowsHint": "與 macOS 相同，選單列顯示時視窗會為其讓出空間，避免標題列被遮住。",
   "menuBarAllDisplays": "在所有顯示器上",
   "menuBarAllDisplaysHint": "在每個螢幕上顯示選單欄。",
   "menuBarDimInactive": "在其他顯示器上變暗",

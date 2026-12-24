@@ -37,7 +37,7 @@ use super::{
     Action, ExitAnimation, HIDE_ANIMATION_DONE, HIDE_ANIMATION_TIMER, HIDE_FALLBACK_MS, HIDE_MS,
     ISLAND_HOVER_DELAY_MS, ISLAND_HOVER_TIMER, Island, IslandAction, MenuBar, PANEL_CLOSE_DONE,
     PANEL_CLOSE_FALLBACK_MS, PANEL_CLOSE_MS, PANEL_CLOSE_TIMER, POINTER_CHECK_MS, POINTER_TIMER,
-    REVEAL_MS, SHRINK_WINDOW,
+    REVEAL_MS, SHRINK_WINDOW, TITLE_HEIGHT,
     controls::primary_button_pressed,
     merged::Reveal,
     status_tip::{StatusTip, Tip},
@@ -285,6 +285,12 @@ impl MenuBar {
             && x < self.panel_span.right
             && point.y >= self.bounds.bottom
             && point.y < hit_zones(self.hwnd.0 as isize).panel_bottom;
+        // On a title bar the bar pushed down: hiding now would pull it from
+        // under the pointer.
+        let height = (TITLE_HEIGHT * self.scale).round() as i32;
+        if self.revealed && !within_panel && self.push.title_at(point, self.bounds, height) {
+            return self.dismiss_island(gfx);
+        }
         if (within_bar || within_panel) && self.hide_until.is_some() {
             self.hover(gfx, true)?;
         } else if !within_bar && !within_panel {
@@ -683,6 +689,31 @@ impl MenuBar {
         (self.visible && self.reserves()).then_some(self.bounds)
     }
 
+    /// Moves the windows under the bar down while it is revealed, and back.
+    /// Also run when the windows change, for those that come under it.
+    pub fn sync_push(&mut self) {
+        let over = |ms: u32| {
+            (self.visible && system::animations_enabled())
+                .then(|| Duration::from_millis(u64::from(ms)))
+        };
+        if self.push_windows && self.visible && self.auto_hide && self.revealed {
+            self.push.down(self.bounds, over(REVEAL_MS));
+        } else {
+            self.push.back(over(HIDE_MS));
+        }
+    }
+
+    /// Intelligent hiding: whether the window `front`, showing at `rect`,
+    /// reaches under the bar, or would if it had not made room for it.
+    pub fn is_under(&self, front: isize, rect: RECT) -> bool {
+        let bar = self.bounds;
+        self.push.holds(front)
+            || (rect.left < bar.right
+                && bar.left < rect.right
+                && rect.top < bar.bottom
+                && bar.top < rect.bottom)
+    }
+
     /// Positions the window and reserves (or frees) its strip of the screen.
     pub(super) fn place(&mut self) -> Result<()> {
         self.sync_progress_watch();
@@ -824,6 +855,7 @@ impl MenuBar {
             }
         }
         edge_watch::set_menu_bar(self.hwnd, (self.visible && hidden).then_some(bounds));
+        self.sync_push();
         self.release_music_if_hidden();
         self.sync_outside_click_hook()
     }

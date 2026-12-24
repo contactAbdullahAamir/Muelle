@@ -756,11 +756,14 @@ impl App {
             // against the bar's strip.
             let covered = self.config.menu_bar_smart_hide
                 && self.windows.iter().any(|window| window.hwnd == front)
-                && tracker::visible_rect(front)
-                    .is_some_and(|rect| rects_overlap(bar.bounds(), rect));
-            if let Err(error) = bar.set_covered(&self.gfx, covered) {
+                && tracker::visible_rect(front).is_some_and(|rect| bar.is_under(front, rect));
+            // A menu or the forecast opened from the bar takes the focus: what
+            // the bar was over stays where it is until that closes.
+            let ours = tracker::is_ours(front);
+            if !ours && let Err(error) = bar.set_covered(&self.gfx, covered) {
                 muelle_shell::log::line(&format!("ocultación inteligente de la barra: {error:#}"));
             }
+            bar.sync_push();
             // The copies on the other displays, each for its own display.
             let front_rect = (self.config.menu_bar_smart_hide
                 && self.windows.iter().any(|window| window.hwnd == front))
@@ -773,14 +776,18 @@ impl App {
                     .set_dimmed(menu_bar_dimmed_on(followed, display))
                     .and_then(|()| mirror.set_visible(!full))
                     .and_then(|()| {
+                        if ours {
+                            return Ok(());
+                        }
                         mirror.set_covered(
                             &self.gfx,
-                            front_rect.is_some_and(|rect| rects_overlap(mirror.bounds(), rect)),
+                            front_rect.is_some_and(|rect| mirror.is_under(front, rect)),
                         )
                     });
                 if let Err(error) = result {
                     muelle_shell::log::line(&format!("barra superior en otra pantalla: {error:#}"));
                 }
+                mirror.sync_push();
             }
             bar.sync_music_meter();
         }

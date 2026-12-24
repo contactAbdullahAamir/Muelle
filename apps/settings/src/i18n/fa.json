@@ -105,6 +105,8 @@
   "menuBarHidingMode": "نحوهٔ نمایش منوبار",
   "menuBarHidingVisibleHint": "پنجره‌های بیشینه‌شده زیر منوبار می‌مانند.",
   "menuBarHidingIntelligentHint": "وقتی پنجرهٔ فعال روی آن قرار می‌گیرد، پنهان می‌شود. آن را از لبهٔ بالا نمایش دهید.",
+  "menuBarPushWindows": "پایین بردن نوارهای عنوان",
+  "menuBarPushWindowsHint": "مانند macOS، پنجره‌ها هنگام نمایش نوار برای آن جا باز می‌کنند تا نوار عنوانشان پوشیده نشود.",
   "menuBarAllDisplays": "روی همهٔ نمایشگرها",
   "menuBarAllDisplaysHint": "منوبار را روی هر نمایشگر نشان می‌دهد.",
   "menuBarDimInactive": "کم‌نور کردن روی نمایشگرهای دیگر",

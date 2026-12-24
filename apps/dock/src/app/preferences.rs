@@ -456,6 +456,7 @@ impl App {
             let applied = bar
                 .set_auto_hide(self.config.menu_bar_auto_hide)
                 .and_then(|()| bar.set_smart_hide(self.config.menu_bar_smart_hide))
+                .map(|()| bar.set_push_windows(self.config.menu_bar_push_windows))
                 .and_then(|()| bar.set_usage_monitor(&self.gfx, bar_usage))
                 .and_then(|()| bar.set_media_watch(&self.gfx, bar_media))
                 .and_then(|()| {

@@ -105,6 +105,8 @@
   "menuBarHidingMode": "মেনু বারের দৃশ্যমানতা",
   "menuBarHidingVisibleHint": "বড় করা উইন্ডো বারের নিচে থাকে।",
   "menuBarHidingIntelligentHint": "সক্রিয় উইন্ডো ঢেকে দিলে লুকায়। ওপরের কিনারা থেকে দেখান।",
+  "menuBarPushWindows": "শিরোনাম বার নিচে সরান",
+  "menuBarPushWindowsHint": "macOS-এর মতো, বার দেখানোর সময় উইন্ডোগুলো জায়গা করে দেয়, যাতে তাদের শিরোনাম বার ঢেকে না যায়।",
   "menuBarAllDisplays": "সব ডিসপ্লেতে",
   "menuBarAllDisplaysHint": "প্রতিটি স্ক্রিনে বার দেখায়।",
   "menuBarDimInactive": "অন্য ডিসপ্লেতে ম্লান করুন",
