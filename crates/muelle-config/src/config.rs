@@ -147,6 +147,9 @@ pub struct Config {
     /// While a hiding menu bar is shown, the windows under it move down so it
     /// does not cover their title bars, as in full screen on macOS.
     pub menu_bar_push_windows: bool,
+    /// The sky and the temperature among the menu bar's status items, apart
+    /// from the Dock's card (`weather`), with the same place and unit.
+    pub menu_bar_weather: bool,
     /// Show supported AI providers' plan usage in the menu bar.
     pub ai_usage: bool,
     /// Show what is playing (title, controls) in the menu bar. With this and
@@ -407,6 +410,15 @@ impl Config {
         });
         order
     }
+    /// Whether anything shows the weather: the Dock's card or the menu bar.
+    pub fn shows_weather(&self) -> bool {
+        self.weather || self.shows_bar_weather()
+    }
+
+    pub fn shows_bar_weather(&self) -> bool {
+        self.menu_bar && self.menu_bar_weather
+    }
+
     pub fn display_weather_city(&self) -> Option<&WeatherCity> {
         match self.weather_location_mode {
             WeatherLocationMode::City => self.weather_city.as_ref(),
@@ -646,6 +658,7 @@ impl Default for Config {
             menu_bar_auto_hide: false,
             menu_bar_smart_hide: false,
             menu_bar_push_windows: true,
+            menu_bar_weather: false,
             ai_usage: true,
             menu_bar_music: true,
             menu_bar_music_visualizer: true,

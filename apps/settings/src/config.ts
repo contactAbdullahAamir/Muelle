@@ -192,6 +192,8 @@ export interface Config {
   menuBarAutoHide: boolean;
   menuBarSmartHide?: boolean;
   menuBarPushWindows?: boolean;
+  /** The sky and the temperature in the menu bar, apart from the Dock's card. */
+  menuBarWeather?: boolean;
   aiUsage: boolean;
   menuBarMusic: boolean;
   /** Recent default-output levels beside the track title; enabled by default, without PCM capture. */

@@ -43,7 +43,7 @@ impl App {
         // even when the weather card itself is disabled.
         self.clock_resumed();
         self.dock_quote_tick()?;
-        if !self.config.weather {
+        if !self.config.shows_weather() {
             return Ok(());
         }
         self.close_weather_popup();

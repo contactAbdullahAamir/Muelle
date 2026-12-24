@@ -507,7 +507,7 @@ test("retired Windows status-item overrides expose no controls and create no sav
       assert.deepEqual(controls.map((node) => node.props.label), [texts[language].menuBarShow,
       texts[language].menuBarPushWindows,
       texts[language].menuBarMusic, texts[language].aiUsage,
-      texts[language].accessoryBattery, texts[language].menuBarSystemMonitor,
+      texts[language].accessoryBattery, texts[language].menuBarSystemMonitor, texts[language].weatherShow,
       texts[language].menuBarNotifications, texts[language].menuBarAllDisplays,
       texts[language].menuBarDimInactive,
       texts[language].menuBarLocalMusic,
@@ -1023,6 +1023,25 @@ test("menu bar visibility is one choice of three, like the dock's", async () => 
     view.fire(32);
     await settle();
     assert.deepEqual(view.calls, [{ menuBarAutoHide: true, menuBarSmartHide: false }]);
+  } finally { unmount(); }
+});
+
+test("the menu bar's weather saves its own choice, and keeps the place when the Dock's card goes", async () => {
+  const bar = fixture("menubar", { weather: false });
+  const close = await bar.mount();
+  try {
+    bar.change(texts.en.weatherShow, true);
+    bar.fire(32);
+    await settle();
+    assert.deepEqual(bar.calls, [{ menuBarWeather: true }]);
+  } finally { close(); }
+  const view = fixture("weather", { menuBar: true, menuBarWeather: true, weather: true, weatherLocationMode: "city" });
+  const unmount = await view.mount();
+  try {
+    view.change(texts.en.weatherShow, false);
+    assert.deepEqual(view.calls, [{ weather: false }]);
+    const location = [...elements(view.body())].find((node) => node.props.label === texts.en.weatherLocation && "open" in node.props);
+    assert.equal(location.props.open, true);
   } finally { unmount(); }
 });
 

@@ -43,9 +43,9 @@ use crate::{
 
 use super::{
     ACCESSORIES_CHANGED, APPBAR_CALLBACK, AUDIO_CHANGED, AUDIO_TICK_PENDING, AccessoryReading,
-    BLUETOOTH_CHANGED, HEIGHT, Island, Look, MEDIA_CHANGED, MenuBar, MenuBarWidgets, Mirror,
-    REGISTRY_CHANGED, STATUS_CHANGED, Span, Status, TRAY_CHANGED, TRAY_REGISTRY_CHANGED,
-    accessory_readings, keyboard, shelf_panel,
+    BLUETOOTH_CHANGED, BarWeather, HEIGHT, Island, Look, MEDIA_CHANGED, MenuBar, MenuBarWidgets,
+    Mirror, REGISTRY_CHANGED, STATUS_CHANGED, Span, Status, TRAY_CHANGED, TRAY_REGISTRY_CHANGED,
+    WeatherKey, accessory_readings, keyboard, shelf_panel,
     window::{ISLAND_HOOK_WINDOW, bar_proc, mirror_proc, set_hit_zones},
 };
 
@@ -155,6 +155,7 @@ impl MenuBar {
             accessory_retry_at: Instant::now() + Duration::from_secs(60),
             monitor: None,
             monitor_reading: muelle_shell::monitor::Reading::default(),
+            weather: None,
             monitor_widths: (0.0, [0.0; 2]),
             hwnd,
             _target: target,
@@ -543,6 +544,14 @@ impl MenuBar {
             .find(|bar| bar.hwnd.0 as isize == hwnd)
     }
 
+    /// Where the weather is on the bar whose window is `hwnd`, this or a copy.
+    pub fn weather_button_of(&self, hwnd: isize) -> Option<RECT> {
+        std::iter::once(self)
+            .chain(&self.mirrors)
+            .find(|bar| bar.hwnd.0 as isize == hwnd)?
+            .weather_button()
+    }
+
     /// This bar, or the copy that `button`, on screen, belongs to.
     pub fn bar_at(&mut self, button: RECT) -> &mut MenuBar {
         let x = (button.left + button.right) / 2;
@@ -804,6 +813,27 @@ impl MenuBar {
         self.local_music_enabled = enabled;
         self.local_music_folder = folder;
         self.refresh(gfx)
+    }
+
+    /// What the weather shown was made from; none while it is off.
+    pub fn weather_key(&self) -> Option<WeatherKey> {
+        self.weather.as_ref().map(|(key, _)| *key)
+    }
+
+    pub fn set_weather(
+        &mut self,
+        gfx: &Gfx,
+        weather: Option<(WeatherKey, BarWeather)>,
+    ) -> Result<()> {
+        let same = self.weather.as_ref().map(|(_, shown)| shown)
+            == weather.as_ref().map(|(_, shown)| shown);
+        self.weather = weather;
+        if same { Ok(()) } else { self.refresh(gfx) }
+    }
+
+    /// Whether a bar is there to be read, not hidden for a full-screen app.
+    pub fn is_present(&self) -> bool {
+        self.visible || self.mirrors.iter().any(|bar| bar.visible)
     }
 
     pub fn set_accessories_enabled(&mut self, gfx: &Gfx, enabled: bool) -> Result<()> {

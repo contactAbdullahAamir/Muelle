@@ -19,6 +19,7 @@ pub(super) enum Tip {
     Date,
     Battery,
     Volume,
+    Weather,
 }
 
 /// One tool over the bar's window, moved to the icon under the pointer.
